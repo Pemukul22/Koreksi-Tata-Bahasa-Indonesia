@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seq2Seq Bahasa Indonesia — Encoder–Decoder</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .task-card:hover {
+      border-color: #93c5fd;
+    }
+
+    .task-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .task-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .task-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-ready {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-missing {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .task-desc {
+      margin: 0 0 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .task-prefix {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--primary);
+      background: rgba(37, 99, 235, 0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    .meta-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 190px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.97rem;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--surface-alt);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .output-box {
+      min-height: 190px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      font-size: 0.97rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .output-placeholder {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .diff-ins {
+      background: #dcfce7;
+      color: #166534;
+      border-radius: 4px;
+      padding: 1px 3px;
+      font-weight: 600;
+    }
+
+    .diff-del {
+      background: #fee2e2;
+      color: #991b1b;
+      text-decoration: line-through;
+      border-radius: 4px;
+      padding: 1px 3px;
+      margin-right: 2px;
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .example-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .example-btn:hover {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: var(--surface-alt);
+    }
+
+    button.secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .alert {
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .alert.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .alert.warn {
+      display: block;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #fde68a;
+    }
+
+    .beam-select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="pill">Encoder–Decoder Transformer (IndoT5)</span>
+        <span class="pill" id="api-status-pill">Memeriksa API...</span>
+      </div>
+      <h1>Seq2Seq Bahasa Indonesia</h1>
+      <p class="subtitle">
+        Aplikasi koreksi tata bahasa &amp; ejaan, penyederhanaan kalimat, dan peringkasan teks berbasis Transformer.
+      </p>
+    </header>
+
+    <section class="task-grid" id="task-grid" aria-label="Pilih Tugas"></section>
+
+    <div class="alert" id="model-warning" role="status"></div>
+
+    <main class="workspace">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Teks Input</h2>
+          <span class="meta-text" id="input-stats">0 kata · 0 karakter</span>
+        </div>
+
+        <textarea
+          id="input-text"
+          placeholder="Ketik atau tempel teks Bahasa Indonesia di sini... (Ctrl+Enter untuk memproses)"
+        ></textarea>
+
+        <div class="examples" id="examples-bar">
+          <span class="meta-text">Contoh:</span>
+        </div>
+
+        <div class="actions">
+          <div class="btn-group">
+            <button type="button" class="primary" id="generate-btn">Proses Teks</button>
+            <button type="button" class="secondary" id="clear-btn">Bersihkan</button>
+          </div>
+          <label class="meta-text">
+            Beam:
+            <select id="num-beams" class="beam-select">
+              <option value="1">1 (Greedy)</option>
+              <option value="4" selected>4 (Standar)</option>
+              <option value="6">6</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Hasil</h2>
+          <span class="meta-text" id="latency-text">—</span>
+        </div>
+
+        <div class="output-box" id="output-box">
+          <span class="output-placeholder">Hasil keluaran model akan tampil di sini.</span>
+        </div>
+
+        <div class="alert" id="error-box" role="alert"></div>
+
+        <div class="actions">
+          <label class="toggle-label">
+            <input type="checkbox" id="diff-toggle" checked />
+            Sorot perubahan kata
+          </label>
+          <button type="button" class="secondary" id="copy-btn" disabled>Salin Hasil</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Endpoint: <code>POST /api/generate</code> · Model lokal dibaca dari <code>models/&lt;tugas&gt;/</code>
+    </footer>
+  </div>
+
+  <script>
+    const FALLBACK_TASKS = [
+      {
+        id: "koreksi",
+        prefix: "koreksi: ",
+        label: "Koreksi Tata Bahasa & Ejaan",
+        description: "Memperbaiki ejaan tidak baku, singkatan, typo, spasi di-, tanda baca, dan huruf kapital.",
+        ready: false,
+      },
+      {
+        id: "sederhana",
+        prefix: "sederhanakan: ",
+        label: "Penyederhanaan Kalimat",
+        description: "Mengubah kalimat kompleks menjadi kalimat yang lebih sederhana dan mudah dipahami.",
+        ready: false,
+      },
+      {
+        id: "ringkas",
+        prefix: "ringkas: ",
+        label: "Peringkasan Teks",
+        description: "Meringkas artikel atau paragraf panjang menjadi ringkasan singkat yang padat.",
+        ready: false,
+      },
+    ];
+
+    const EXAMPLES = {
+      koreksi: [
+        "saya mau analisa data tsb.",
+        "aktifitas warga tetap berjalan walau hujan lebat dr kemaren.",
+        "Dia di tugaskan di dalam kantor utk menyusun jadual.",
+      ],
+      sederhana: [
+        "Pemerintah berupaya mengimplementasikan kebijakan efisiensi anggaran guna mengakselerasi pembangunan infrastruktur di daerah terpencil.",
+      ],
+      ringkas: [
+        "Badan Meteorologi, Klimatologi, dan Geofisika memprakirakan sebagian besar wilayah Indonesia akan mengalami peningkatan curah hujan pada awal pekan depan. Masyarakat diimbau mewaspadai potensi banjir dan tanah longsor terutama di daerah rawan bencana.",
+      ],
+    };
+
+    let tasks = [];
+    let activeTask = "koreksi";
+    let lastInput = "";
+    let lastResult = "";
+
+    const taskGridEl = document.getElementById("task-grid");
+    const modelWarningEl = document.getElementById("model-warning");
+    const apiStatusPillEl = document.getElementById("api-status-pill");
+    const inputEl = document.getElementById("input-text");
+    const inputStatsEl = document.getElementById("input-stats");
+    const examplesBarEl = document.getElementById("examples-bar");
+    const generateBtn = document.getElementById("generate-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const numBeamsEl = document.getElementById("num-beams");
+    const outputBoxEl = document.getElementById("output-box");
+    const latencyEl = document.getElementById("latency-text");
+    const errorBoxEl = document.getElementById("error-box");
+    const diffToggleEl = document.getElementById("diff-toggle");
+    const copyBtn = document.getElementById("copy-btn");
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function computeWordDiffHtml(src, dst) {
+      const a = src.trim().split(/\s+/).filter(Boolean);
+      const b = dst.trim().split(/\s+/).filter(Boolean);
+      const m = a.length;
+      const n = b.length;
+      if (m * n > 25000) {
+        return escapeHtml(dst);
+      }
+
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = a[i] === b[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+
+      const parts = [];
+      let i = 0;
+      let j = 0;
+      while (i < m && j < n) {
+        if (a[i] === b[j]) {
+          parts.push(escapeHtml(b[j]));
+          i++;
+          j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          parts.push(`<span class="diff-del">${escapeHtml(a[i])}</span>`);
+          i++;
+        } else {
+          parts.push(`<span class="diff-ins">${escapeHtml(b[j])}</span>`);
+          j++;
+        }
+      }
+      while (i < m) {
+        parts.push(`<span class="diff-del">${escapeHtml(a[i++])}</span>`);
+      }
+      while (j < n) {
+        parts.push(`<span class="diff-ins">${escapeHtml(b[j++])}</span>`);
+      }
+      return parts.join(" ");
+    }
+
+    function renderOutput() {
+      if (!lastResult) {
+        outputBoxEl.innerHTML = '<span class="output-placeholder">Hasil keluaran model akan tampil di sini.</span>';
+        copyBtn.disabled = true;
+        return;
+      }
+      copyBtn.disabled = false;
+      if (diffToggleEl.checked && activeTask !== "ringkas") {
+        outputBoxEl.innerHTML = computeWordDiffHtml(lastInput, lastResult);
+      } else {
+        outputBoxEl.textContent = lastResult;
+      }
+    }
+
+    function updateInputStats() {
+      const val = inputEl.value.trim();
+      const words = val ? val.split(/\s+/).length : 0;
+      inputStatsEl.textContent = `${words} kata · ${inputEl.value.length} karakter`;
+    }
+
+    function renderExamples() {
+      examplesBarEl.innerHTML = '<span class="meta-text">Contoh:</span>';
+      const list = EXAMPLES[activeTask] || [];
+      list.forEach((sample, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "example-btn";
+        btn.textContent = `Contoh ${idx + 1}`;
+        btn.title = sample;
+        btn.addEventListener("click", () => {
+          inputEl.value = sample;
+          updateInputStats();
+          inputEl.focus();
+        });
+        examplesBarEl.appendChild(btn);
+      });
+    }
+
+    function renderTasks() {
+      taskGridEl.innerHTML = "";
+      tasks.forEach((task) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `task-card${task.id === activeTask ? " active" : ""}`;
+        card.innerHTML = `
+          <div class="task-card-head">
+            <span class="task-title">${escapeHtml(task.label)}</span>
+            <span class="status-badge ${task.ready ? "status-ready" : "status-missing"}">
+              ${task.ready ? "Model siap" : "Belum dilatih"}
+            </span>
+          </div>
+          <p class="task-desc">${escapeHtml(task.description)}</p>
+          <span class="task-prefix">${escapeHtml(task.prefix)}</span>
+        `;
+        card.addEventListener("click", () => {
+          activeTask = task.id;
+          renderTasks();
+          renderExamples();
+          updateWarningBanner();
+          renderOutput();
+        });
+        taskGridEl.appendChild(card);
+      });
+      updateWarningBanner();
+    }
+
+    function updateWarningBanner() {
+      const current = tasks.find((t) => t.id === activeTask);
+      if (current && !current.ready) {
+        modelWarningEl.className = "alert warn";
+        modelWarningEl.textContent =
+          `Model untuk tugas "${current.id}" belum ditemukan di models/${current.id}/. ` +
+          `Jalankan: python src/train.py --task ${current.id}`;
+      } else {
+        modelWarningEl.className = "alert";
+        modelWarningEl.textContent = "";
+      }
+    }
+
+    async function loadTasks() {
+      try {
+        const resp = await fetch("/api/tasks");
+        if (!resp.ok) throw new Error("Gagal mengambil daftar tugas");
+        const data = await resp.json();
+        tasks = data.tasks || FALLBACK_TASKS;
+        apiStatusPillEl.textContent = "API Aktif";
+      } catch (err) {
+        tasks = FALLBACK_TASKS;
+        apiStatusPillEl.textContent = "API Tidak Terjangkau";
+      }
+      renderTasks();
+      renderExamples();
+    }
+
+    async function handleGenerate() {
+      const text = inputEl.value.trim();
+      errorBoxEl.className = "alert";
+      errorBoxEl.textContent = "";
+
+      if (!text) {
+        errorBoxEl.className = "alert error";
+        errorBoxEl.textContent = "Masukkan teks terlebih dahulu.";
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = "Memproses...";
+      latencyEl.textContent = "Menjalankan model...";
+
+      try {
+        const resp = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            task: activeTask,
+            text,
+            num_beams: Number(numBeamsEl.value) || 4,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data.detail || "Terjadi kesalahan saat memproses teks.");
+        }
+        lastInput = text;
+        lastResult = data.result || "";
+        latencyEl.textContent = `${data.latency_ms ?? "—"} ms`;
+        renderOutput();
+      } catch (err) {
+        latencyEl.textContent = "Gagal";
+        errorBoxEl.className = "alert error";
+        errorBoxEl.textContent = err.message;
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Proses Teks";
+      }
+    }
+
+    generateBtn.addEventListener("click", handleGenerate);
+    clearBtn.addEventListener("click", () => {
+      inputEl.value = "";
+      lastInput = "";
+      lastResult = "";
+      latencyEl.textContent = "—";
+      errorBoxEl.className = "alert";
+      errorBoxEl.textContent = "";
+      updateInputStats();
+      renderOutput();
+    });
+
+    inputEl.addEventListener("input", updateInputStats);
+    inputEl.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        handleGenerate();
+      }
+    });
+
+    diffToggleEl.addEventListener("change", renderOutput);
+
+    copyBtn.addEventListener("click", async () => {
+      if (!lastResult) return;
+      try {
+        await navigator.clipboard.writeText(lastResult);
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = "Tersalin!";
+        setTimeout(() => {
+          copyBtn.textContent = orig;
+        }, 1200);
+      } catch (_) {
+        // Abaikan jika clipboard ditolak browser
+      }
+    });
+
+    updateInputStats();
+    loadTasks();
+  </script>
+</body>
+</html>

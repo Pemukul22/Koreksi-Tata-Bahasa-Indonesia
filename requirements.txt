@@ -1,0 +1,14 @@
+torch
+transformers
+datasets
+accelerate
+sentencepiece
+protobuf
+evaluate
+rouge_score
+sacrebleu
+sacremoses
+nltk
+jiwer
+fastapi
+uvicorn

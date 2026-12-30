@@ -1,0 +1,78 @@
+{
+  "task": "koreksi",
+  "test_file": "data\\processed\\koreksi\\test.jsonl",
+  "num_samples": 498,
+  "model_dir": "models\\koreksi",
+  "baseline_metrics": {
+    "gleu": 80.01,
+    "cer": 1.94,
+    "exact_match": 9.64
+  },
+  "model_metrics": {
+    "gleu": 94.6,
+    "cer": 0.85,
+    "exact_match": 69.48
+  },
+  "samples": [
+    {
+      "input": "Saat ini ia menetap di London dan sering diwawancarai tntang sistem keamanan satelit, keamanan perbankan, dan penegakan hukum.",
+      "target": "Saat ini ia menetap di London dan sering diwawancarai tentang sistem keamanan satelit, keamanan perbankan, dan penegakan hukum.",
+      "baseline": "Saat ini ia menetap di London dan sering diwawancarai tntang sistem keamanan satelit, keamanan perbankan, dan penegakan hukum.",
+      "prediction": "Saat ini ia menetap di London dan sering diwawancarai tentang sistem keamanan satelit, keamanan perbankan, dan penegakan hukum."
+    },
+    {
+      "input": "kanaungan adalah dessa di Kecamatan Labakkang, Kabupaten Pangkajene dan Kepulauan, Sulawesi Selatan, Indonesia.",
+      "target": "Kanaungan adalah desa di Kecamatan Labakkang, Kabupaten Pangkajene dan Kepulauan, Sulawesi Selatan, Indonesia.",
+      "baseline": "kanaungan adalah dessa di Kecamatan Labakkang, Kabupaten Pangkajene dan Kepulauan, Sulawesi Selatan, Indonesia.",
+      "prediction": "Kanaungan adalah desa di Kecamatan Labakkang, Kabupaten Pangkajene dan Kepulauan, Sulawesi Selatan, Indonesia."
+    },
+    {
+      "input": "kampung Manggis adalah salah satu keluurahan di Kecamatan Padangpanjang Barat, Kota Padangpanjang, Sumatera Barat, Indonesia.",
+      "target": "Kampung Manggis adalah salah satu kelurahan di Kecamatan Padangpanjang Barat, Kota Padangpanjang, Sumatera Barat, Indonesia.",
+      "baseline": "kampung Manggis adalah salah satu keluurahan di Kecamatan Padangpanjang Barat, Kota Padangpanjang, Sumatera Barat, Indonesia.",
+      "prediction": "Kampung Manggis adalah salah satu kelurahan di Kecamatan Padangpanjang Barat, Kota Padangpanjang, Sumatera Barat, Indonesia."
+    },
+    {
+      "input": "Pada saat ini ia bermain untuk tim FC Nosta Novotroitsk",
+      "target": "Pada saat ini ia bermain untuk tim FC Nosta Novotroitsk.",
+      "baseline": "Pada saat ini ia bermain untuk tim FC Nosta Novotroitsk",
+      "prediction": "Pada saat ini ia bermain untuk tim FC Nosta Novotroitsk."
+    },
+    {
+      "input": "di bulan Juni hingga Agustus 2010 kelaparan melanda Sahel.",
+      "target": "Di bulan Juni hingga Agustus 2010 kelaparan melanda Sahel.",
+      "baseline": "di bulan Juni hingga Agustus 2010 kelaparan melanda Sahel.",
+      "prediction": "Di bulan Juni hingga Agustus 2010, kelaparan melanda Sahel."
+    },
+    {
+      "input": "Kendati sempat membantahnya namun Tjandra akhirnya mengakui jka memang Pinnacle berencana mengakuisisi Toba Pulp.",
+      "target": "Kendati sempat membantahnya, namun Tjandra akhirnya mengakui jika memang Pinnacle berencana mengakuisisi Toba Pulp.",
+      "baseline": "Kendati sempat membantahnya namun Tjandra akhirnya mengakui jka memang Pinnacle berencana mengakuisisi Toba Pulp.",
+      "prediction": "Kendati sempat membantahnya namun Tjandra akhirnya mengakui jika memang Pinnacle berencana mengakuisisi Toba Pulp."
+    },
+    {
+      "input": "Untuk saat ini transaksi antara Aoun dan Hariri telah mendekatkan kedua faksi musuh itu.",
+      "target": "Untuk saat ini, transaksi antara Aoun dan Hariri telah mendekatkan kedua faksi musuh itu.",
+      "baseline": "Untuk saat ini transaksi antara Aoun dan Hariri telah mendekatkan kedua faksi musuh itu.",
+      "prediction": "Untuk saat ini transaksi antara Aoun dan Hariri telah mendekatkan kedua faksi musuh itu."
+    },
+    {
+      "input": "Jennings dgn muddah lulus tes kewarganegaraan.",
+      "target": "Jennings dengan mudah lulus tes kewarganegaraan.",
+      "baseline": "Jennings dgn muddah lulus tes kewarganegaraan.",
+      "prediction": "Jennings dengan mudah lulus tes kewarganegaraan."
+    },
+    {
+      "input": "Sementara itu, KeduBes Inggris dan Perancis di Istambul dan daerah-daerah basis khilafah - seperti Baghdad, Damsyik, Beirut, Kairo, dan Jeddah - telah menjadi pengendalinya.",
+      "target": "Sementara itu, KeduBes Inggris dan Perancis di Istambul dan daerah-daerah basis khilafah - seperti Baghdad, Damsyik, Beirut, Kairo, dan Jeddah - telah menjadi pengendalinya.",
+      "baseline": "Sementara itu, KeduBes Inggris dan Perancis di Istambul dan daerah-daerah basis khilafah - seperti Baghdad, Damsyik, Beirut, Kairo, dan Jeddah - telah menjadi pengendalinya.",
+      "prediction": "Sementara itu, KeduBes Inggris dan Perancis di Istambul dan daerah-daerah basis khilafah - seperti Baghdad, Damsyik, Beirut, Kairo, dan Jeddah - telah menjadi pengendalinya."
+    },
+    {
+      "input": "adapula yang meceritakannya sebagai mansuia yang mengalami kecelakaan maka tubuhnya berubah menjadi monster tetapi masih memiliki hati nurani.",
+      "target": "Adapula yang meceritakannya sebagai manusia yang mengalami kecelakaan maka tubuhnya berubah menjadi monster tetapi masih memiliki hati nurani.",
+      "baseline": "adapula yang meceritakannya sebagai mansuia yang mengalami kecelakaan maka tubuhnya berubah menjadi monster tetapi masih memiliki hati nurani.",
+      "prediction": "Adapula yang menceritakannya sebagai manusia yang mengalami kecelakaan, maka tubuhnya berubah menjadi monster tetapi masih memiliki hati nurani."
+    }
+  ]
+}

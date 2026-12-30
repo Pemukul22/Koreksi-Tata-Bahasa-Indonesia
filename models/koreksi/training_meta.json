@@ -1,0 +1,38 @@
+{
+  "task": "koreksi",
+  "prefix": "koreksi: ",
+  "base_model": "Wikidepia/IndoT5-base",
+  "epochs": 5,
+  "batch_size": 4,
+  "grad_accum": 2,
+  "optim": "adafactor",
+  "lr": 0.0001,
+  "max_input": 128,
+  "max_target": 128,
+  "train_samples": 3979,
+  "val_samples": 497,
+  "best_checkpoint": "models\\koreksi\\checkpoint-1494",
+  "best_eval_loss": 0.09311924874782562,
+  "eval_history": [
+    {
+      "epoch": 1.0,
+      "eval_loss": 0.467168390750885
+    },
+    {
+      "epoch": 2.0,
+      "eval_loss": 0.09530342370271683
+    },
+    {
+      "epoch": 3.0,
+      "eval_loss": 0.09311924874782562
+    },
+    {
+      "epoch": 4.0,
+      "eval_loss": 0.09978480637073517
+    },
+    {
+      "epoch": 5.0,
+      "eval_loss": 0.1009725034236908
+    }
+  ]
+}

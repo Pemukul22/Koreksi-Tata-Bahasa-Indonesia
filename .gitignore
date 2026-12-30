@@ -1,0 +1,17 @@
+.venv/
+.hf_cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+models/*/checkpoint-*
+
+# Environment & cache
+.venv/
+.hf_cache/
+__pycache__/
+*.pyc
+
+# Bobot model & checkpoint
+*.safetensors
+pytorch_model.bin
+checkpoint-*/
